@@ -852,6 +852,7 @@ def load_config(
         # Other OpenAI-compatible servers have values of their own (Groq
         # documents `default` for Qwen 3): sent as written, the server decides.
         print(f"warning: {why}; sending it as written to {cfg.provider}", file=sys.stderr)
+    _decider_follows_planner(cfg)
     return cfg
 
 
@@ -863,6 +864,19 @@ def _effort_goes_to_openai(cfg: Config) -> bool:
         return True
     host = urlsplit(cfg.base_url_unchecked(vendor)).hostname or ""
     return host == "openai.com" or host.endswith(".openai.com")
+
+
+def _decider_follows_planner(cfg: Config) -> None:
+    """The default checker needs an OpenAI key. Without one, every check fell
+    back to the offline checker, which cannot read the screen: Drive tasks it
+    could not confirm were retried, so actions ran twice. When the user named
+    no checker and has no OpenAI key, the planner's own model checks instead
+    (the screen already goes to that company, so nothing new leaves the Mac)."""
+    if "decider" in cfg.named or cfg.decider != Config.decider or cfg.api_key("openai"):
+        return
+    vendor, model = split_spec(cfg.provider)
+    if model and vendor in cfg.key_envs and cfg.api_key(vendor):
+        cfg.decider = f"structured:{cfg.provider}"
 
 
 def split_spec(spec: str) -> tuple[str, str]:
