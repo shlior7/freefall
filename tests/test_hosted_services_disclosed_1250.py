@@ -108,7 +108,8 @@ def test_the_apps_brain_without_an_openai_key_reports_no_openai_job(env, capsys)
     args = cli.build_parser().parse_args(["serve", "--provider", "openrouter:google/gemini-3.1-flash-lite"])
     args.func(args)
     cfg = seen["cfg"]
-    assert (cfg.decider, cfg.stt) == ("local", "off")
+    # The planner's own model checks: the company that already gets the screen.
+    assert (cfg.decider, cfg.stt) == ("structured:openrouter:google/gemini-3.1-flash-lite", "off")
     assert f"note: speech-to-text {HOSTED_STT} has no key, so push to talk is off" in capsys.readouterr().out
 
 

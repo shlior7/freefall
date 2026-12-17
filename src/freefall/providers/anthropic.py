@@ -92,4 +92,12 @@ class AnthropicProvider:
 
 
 def create(model: str, config) -> AnthropicProvider:
-    return AnthropicProvider(model, config.api_key("anthropic"), config.base_url("anthropic"))
+    return AnthropicProvider(model, config.api_key("anthropic"), versioned(config.base_url("anthropic")))
+
+
+def versioned(base_url: str) -> str:
+    """Requests go to {base}/messages. A gateway URL written the way Anthropic's
+    own SDKs take it (https://gateway/anthropic, no /v1) would 404."""
+    if base_url and not base_url.endswith("/v1"):
+        return base_url + "/v1"
+    return base_url

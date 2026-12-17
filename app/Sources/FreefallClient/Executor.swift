@@ -705,34 +705,40 @@ public final class Executor {
         cfg.activates = activate
         let done = DispatchSemaphore(value: 0)
         var failed = false
+        let finish: (NSRunningApplication?, Error?) -> Void = { app, e in
+            failed = e != nil
+            if activate, e == nil, let app { Executor.bringForward(app) }
+            done.signal()
+        }
         switch target {
         case .link(let url, let browser):
             if let browser {
-                ws.open([url], withApplicationAt: browser, configuration: cfg) { _, e in
-                    failed = e != nil
-                    done.signal()
-                }
+                ws.open([url], withApplicationAt: browser, configuration: cfg, completionHandler: finish)
             } else {
-                ws.open(url, configuration: cfg) { _, e in
-                    failed = e != nil
-                    done.signal()
-                }
+                ws.open(url, configuration: cfg, completionHandler: finish)
             }
         case .app(let path):
-            ws.openApplication(at: URL(fileURLWithPath: path), configuration: cfg) { _, e in
-                failed = e != nil
-                done.signal()
-            }
+            ws.openApplication(at: URL(fileURLWithPath: path), configuration: cfg, completionHandler: finish)
         case .folder(let path):
             // Finder, never the folder's default handler: a folder only ever shows in Finder.
             guard let finder = ws.urlForApplication(withBundleIdentifier: "com.apple.finder") else { return "open_failed" }
-            ws.open([URL(fileURLWithPath: path, isDirectory: true)], withApplicationAt: finder, configuration: cfg) { _, e in
-                failed = e != nil
-                done.signal()
-            }
+            ws.open([URL(fileURLWithPath: path, isDirectory: true)], withApplicationAt: finder, configuration: cfg,
+                    completionHandler: finish)
         }
         if done.wait(timeout: .now() + 5) == .timedOut { return "open_timeout" }
         return failed ? "open_failed" : nil
+    }
+
+    /// macOS 14 cooperative activation: while Freefall is the active app (its
+    /// command box keeps focus after a typed task), `activates` alone can leave
+    /// an already-running app behind it. The model then sees Freefall in front
+    /// after every `open`, takes the open as failed and opens the app again
+    /// until the user stops it. The active app must yield to the one it opens.
+    static func bringForward(_ app: NSRunningApplication) {
+        DispatchQueue.main.async {
+            NSApp?.yieldActivation(to: app)
+            app.activate()
+        }
     }
 
     /// Set by the session. Missing capture identity must never select a default browser.

@@ -12,6 +12,7 @@ from collections import deque
 from contextlib import AsyncExitStack, contextmanager, suppress
 from dataclasses import asdict, replace
 from io import BytesIO
+from pathlib import Path
 
 from PIL import Image
 
@@ -382,7 +383,9 @@ class Session:
         if getattr(cfg, "log_sessions", False):
             from ..telemetry import Telemetry
 
-            self.telemetry = Telemetry(cfg.runs_dir, self.clock, session_id=self.id)
+            # Relative to data_dir: the app starts the brain in /, which is read-only.
+            runs = Path(cfg.data_dir).expanduser() / Path(cfg.runs_dir).expanduser()
+            self.telemetry = Telemetry(runs, self.clock, session_id=self.id)
 
     async def emit(self, kind, **data):
         if self.ws is not None:

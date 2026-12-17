@@ -617,7 +617,21 @@ def load_config(
     from .safety.egress import keep_local
 
     cfg.kept_local = keep_local(cfg)
+    _decider_follows_planner(cfg)
     return cfg
+
+
+def _decider_follows_planner(cfg: Config) -> None:
+    """The default checker needs an OpenAI key. Without one, every check fell
+    back to the offline checker, which cannot read the screen: Drive tasks it
+    could not confirm were retried, so actions ran twice. When the user named
+    no checker and has no OpenAI key, the planner's own model checks instead
+    (the screen already goes to that company, so nothing new leaves the Mac)."""
+    if "decider" in cfg.named or cfg.decider != Config.decider or cfg.api_key("openai"):
+        return
+    vendor, model = split_spec(cfg.provider)
+    if model and vendor in cfg.key_envs and cfg.api_key(vendor):
+        cfg.decider = f"structured:{cfg.provider}"
 
 
 def split_spec(spec: str) -> tuple[str, str]:
