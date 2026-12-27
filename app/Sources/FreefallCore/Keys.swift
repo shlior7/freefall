@@ -20,6 +20,7 @@ public enum Keys {
         "f1": 122, "f2": 120, "f3": 99, "f4": 118, "f5": 96, "f6": 97, "f7": 98, "f8": 100,
         "f9": 101, "f10": 109, "f11": 103, "f12": 111,
         "volumeup": 72, "volumedown": 73, "mute": 74,
+        "playpause": 0x1010, "nexttrack": 0x1011, "previoustrack": 0x1012,
         // modifiers
         "cmd": 55, "shift": 56, "option": 58, "control": 59, "fn": 63,
         "rightcmd": 54, "rightshift": 60, "rightoption": 61, "rightcontrol": 62,
@@ -38,6 +39,17 @@ public enum Keys {
         "spacebar": "space", "minus": "-", "equal": "=", "equals": "=", "comma": ",",
         "period": ".", "slash": "/", "backslash": "\\", "semicolon": ";", "quote": "'",
         "backtick": "`", "grave": "`", "plus": "+",
+        "play": "playpause", "pause": "playpause", "play_pause": "playpause", "mediaplaypause": "playpause",
+        "next_track": "nexttrack", "medianexttrack": "nexttrack",
+        "previous_track": "previoustrack", "prev_track": "previoustrack", "prevtrack": "previoustrack",
+        "mediaprevioustrack": "previoustrack",
+    ]
+
+    /// Media and volume keys as the keyboard sends them: NX_SYSDEFINED events
+    /// (subtype 8) with these NX_KEYTYPE values, not virtual key codes. A
+    /// virtual volume key code changes nothing; this works in any app.
+    public static let media: [String: Int] = [
+        "volumeup": 0, "volumedown": 1, "mute": 7, "playpause": 16, "nexttrack": 17, "previoustrack": 18,
     ]
 
     /// CGEventFlags raw values.

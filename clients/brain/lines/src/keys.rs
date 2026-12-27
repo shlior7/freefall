@@ -85,6 +85,9 @@ pub const KEY_NAMES: &[&str] = &[
     "volumeup",
     "volumedown",
     "mute",
+    "playpause",
+    "nexttrack",
+    "previoustrack",
     "cmd",
     "shift",
     "option",
@@ -140,6 +143,16 @@ pub const ALIASES: &[(&str, &str)] = &[
     ("backtick", "`"),
     ("grave", "`"),
     ("plus", "+"),
+    ("play", "playpause"),
+    ("pause", "playpause"),
+    ("play_pause", "playpause"),
+    ("mediaplaypause", "playpause"),
+    ("next_track", "nexttrack"),
+    ("medianexttrack", "nexttrack"),
+    ("previous_track", "previoustrack"),
+    ("prev_track", "previoustrack"),
+    ("prevtrack", "previoustrack"),
+    ("mediaprevioustrack", "previoustrack"),
 ];
 
 /// Modifier keys (the keys of `MODIFIER_FLAGS`).
@@ -160,7 +173,7 @@ pub const MODIFIERS: &[&str] = &[
 pub const KEY_CODE_VALUES: &[u16] = &[
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 31, 32, 34, 35, 37, 38, 40, 45, 46, 18, 19, 20, 21, 22,
     23, 25, 26, 28, 29, 24, 24, 27, 30, 33, 39, 41, 42, 43, 44, 47, 50, 36, 48, 49, 51, 53, 117, 115, 119, 116, 121,
-    123, 124, 125, 126, 114, 57, 122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111, 72, 73, 74, 55, 56, 58, 59,
+    123, 124, 125, 126, 114, 57, 122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111, 72, 73, 74, 0x1010, 0x1011, 0x1012, 55, 56, 58, 59,
     63, 54, 60, 61, 62,
 ];
 

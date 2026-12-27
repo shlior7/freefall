@@ -34,3 +34,11 @@ def test_named_decider_untouched(tmp_path, monkeypatch):
     body = 'provider = "anthropic:claude-haiku-5-5"\ndecider = "local"\n'
     assert _cfg(tmp_path, monkeypatch, body, ANTHROPIC_API_KEY="k").decider == "local"
 
+
+
+def test_media_keys_parse():
+    from freefall.act.keys import parse_combo
+
+    assert parse_combo("play") == ["playpause"]
+    assert parse_combo("next_track") == ["nexttrack"]
+    assert parse_combo("prevtrack") == ["previoustrack"]

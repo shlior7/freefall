@@ -63,6 +63,10 @@ _GEMINI_KEY_ALIASES: dict[str, str] = {
     "audio_raise_volume": "volumeup",
     "audio_lower_volume": "volumedown",
     "audio_mute": "mute",
+    "audio_play": "playpause",
+    "audio_pause": "playpause",
+    "audio_next": "nexttrack",
+    "audio_prev": "previoustrack",
 }
 
 

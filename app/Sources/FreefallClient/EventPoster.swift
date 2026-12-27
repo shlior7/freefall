@@ -1,3 +1,4 @@
+import AppKit
 import ApplicationServices
 import CoreGraphics
 import Foundation
@@ -97,6 +98,19 @@ public final class CGEventPoster: EventPoster {
         }
     }
 
+    /// A media key, system-wide whatever the target: the event the keyboard's
+    /// own media keys send (Keys.media). Tagged so the input tap knows it is ours.
+    func postMedia(_ nx: Int, down: Bool) throws {
+        let state = down ? 0xA : 0xB
+        guard let ev = NSEvent.otherEvent(with: .systemDefined, location: .zero,
+                                          modifierFlags: NSEvent.ModifierFlags(rawValue: UInt(state << 8)),
+                                          timestamp: 0, windowNumber: 0, context: nil, subtype: 8,
+                                          data1: (nx << 16) | (state << 8), data2: -1)?.cgEvent
+        else { throw PostError.createFailed("media") }
+        ev.setIntegerValueField(.eventSourceUserData, value: Freefall.eventTag)
+        ev.post(tap: .cghidEventTap)
+    }
+
     func deliver(_ ev: CGEvent, _ target: PostTarget) {
         switch target {
         case .system: ev.post(tap: .cghidEventTap)
@@ -149,6 +163,10 @@ public final class CGEventPoster: EventPoster {
             deliver(ev, target)
             lastPoint[target] = point
         case .keyDown, .keyUp:
+            if let key = e.key, let nx = Keys.media[key] {
+                try postMedia(nx, down: e.kind == .keyDown)
+                break
+            }
             // Character keys follow the user's layout (AZERTY code 0 is "q").
             guard let key = e.key, let stroke = downStrokes[key] ?? KeyboardLayout.shared.resolveStroke(key),
                 let ev = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(stroke.code), keyDown: e.kind == .keyDown)

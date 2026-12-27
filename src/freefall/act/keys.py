@@ -91,6 +91,11 @@ KEY_CODES: dict[str, int] = {
     "volumeup": 72,
     "volumedown": 73,
     "mute": 74,
+    # Media keys have no virtual key code: the macOS app sends them as the
+    # system-defined events the keyboard's media keys send (Keys.media).
+    "playpause": 0x1010,
+    "nexttrack": 0x1011,
+    "previoustrack": 0x1012,
     # modifiers
     "cmd": 55,
     "shift": 56,
@@ -147,6 +152,16 @@ ALIASES: dict[str, str] = {
     "backtick": "`",
     "grave": "`",
     "plus": "+",
+    "play": "playpause",
+    "pause": "playpause",
+    "play_pause": "playpause",
+    "mediaplaypause": "playpause",
+    "next_track": "nexttrack",
+    "medianexttrack": "nexttrack",
+    "previous_track": "previoustrack",
+    "prev_track": "previoustrack",
+    "prevtrack": "previoustrack",
+    "mediaprevioustrack": "previoustrack",
 }
 
 MODIFIER_FLAGS: dict[str, int] = {
