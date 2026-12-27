@@ -458,7 +458,7 @@ class WireSink(Executor):
             # password field only then.
             item["confirmed"] = True
         decided = s.clock.now()
-        await s.label("Working")
+        await s.label("Working", describe_command(cmd))
         if self.stopping():
             # A stop or interrupt landed while the label went out: post nothing.
             return ExecResult(cmd, error=STOPPED_BEFORE_SEND)

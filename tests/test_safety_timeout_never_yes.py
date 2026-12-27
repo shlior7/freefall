@@ -73,7 +73,7 @@ class _Session:
         self.reply = reply
         self.labels = []
 
-    async def label(self, value):
+    async def label(self, value, detail=None):
         self.labels.append(value)
 
     async def request(self, key, kind, timeout, **data):

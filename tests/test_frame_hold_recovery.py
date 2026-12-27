@@ -124,7 +124,7 @@ def test_a_hold_during_the_last_label_invalidates_that_commands_frame(monkeypatc
         async with client("background", target_app="FixtureApp") as (ws, s):
             label = s.label
 
-            async def hold_in_label(value):
+            async def hold_in_label(value, detail=None):
                 if value == "Working":
                     s.note_frames_held(HELD)
                     if recover_before_send:

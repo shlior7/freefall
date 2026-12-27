@@ -487,7 +487,7 @@ class LabelSession:
     def frame_hold(self, frame=None):
         return None
 
-    async def label(self, value):
+    async def label(self, value, detail=None):
         if self.on_label is not None:
             self.on_label(self.brain_ref["brain"])
 

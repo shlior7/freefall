@@ -82,6 +82,9 @@ const NAMED: &[(&str, u16)] = &[
     ("mute", 0xAD),
     ("volumedown", 0xAE),
     ("volumeup", 0xAF),
+    ("nexttrack", 0xB0),
+    ("previoustrack", 0xB1),
+    ("playpause", 0xB3),
 ];
 
 const EXTENDED: &[&str] = &[
@@ -105,6 +108,9 @@ const EXTENDED: &[&str] = &[
     "mute",
     "volumedown",
     "volumeup",
+    "nexttrack",
+    "previoustrack",
+    "playpause",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]

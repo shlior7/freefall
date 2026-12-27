@@ -265,6 +265,16 @@ const KEY_ALIASES: &[(&str, &str)] = &[
     ("backtick", "`"),
     ("grave", "`"),
     ("plus", "+"),
+    ("play", "playpause"),
+    ("pause", "playpause"),
+    ("play_pause", "playpause"),
+    ("mediaplaypause", "playpause"),
+    ("next_track", "nexttrack"),
+    ("medianexttrack", "nexttrack"),
+    ("previous_track", "previoustrack"),
+    ("prev_track", "previoustrack"),
+    ("prevtrack", "previoustrack"),
+    ("mediaprevioustrack", "previoustrack"),
 ];
 
 /// A key as the model wrote it, by the name the input backends know.

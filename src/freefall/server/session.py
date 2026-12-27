@@ -597,12 +597,16 @@ class Session:
             self.media_seq += 1
             await self.ws.send(HEADER.pack(kind, self.clock.now(), self.media_seq) + payload)
 
-    async def label(self, value):
+    async def label(self, value, detail=None):
+        """`detail`: what the agent is on (the task while Thinking, the line
+        while Working), shown next to the label in the app's overlay."""
         if value in ("Paused", "Listening"):
             self.held.clear()
-        if value != self.status:
+        detail = " ".join(detail.split())[:120] if detail else None
+        if value != self.status or detail != getattr(self, "status_detail", None):
             self.status = value
-            await self.emit("computer.label.updated", label=value)
+            self.status_detail = detail
+            await self.emit("computer.label.updated", label=value, **({"detail": detail} if detail else {}))
 
     async def request(self, key, kind, timeout, **data):
         future = self.pending[key] = asyncio.get_running_loop().create_future()
@@ -1869,7 +1873,7 @@ class Session:
             if not logged:
                 self._log_task_start(t.id)
             await self.publish_tasks()
-            await self.label("Thinking")
+            await self.label("Thinking", t.title)
             async with asyncio.timeout(self.cfg.max_seconds) as deadline:
                 self.task_deadline = deadline  # a Drive ask's wait is added to it
                 await self.fresh(allow_held=True)
